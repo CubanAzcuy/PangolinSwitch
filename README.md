@@ -3,8 +3,8 @@
 A macOS menu bar app that starts, quits and watches a list of programs. The list is one JSON file. Each item gets a
 section in the menu with its state, Start or Quit, Open at Login, and Open Log.
 
-It began as a switch for this Mac's Pangolin site (Newt), and that is still the first item of the standard list,
-together with Caddy and a port forward to Rex.
+It began as a switch for a Mac's Pangolin site (Newt). Nothing about that is built in any more: every item comes from
+the file. `items.example.json` has a Pangolin site, Caddy and a port forward to Rex to start from.
 
 ## Build and install
 
@@ -15,8 +15,10 @@ Needs the Swift toolchain (Xcode or the command line tools).
 
 ## The list
 
-`~/.config/pangolin-switch/items.json`. The app writes the standard list there when the file is missing, and reads the
-file again within 3 seconds of a change. **Edit Items…** in the menu opens it.
+`~/.config/pangolin-switch/items.json`. The app reads the file again within 3 seconds of a change. **Edit Items…** in
+the menu opens it, and makes an empty one when there is none. To start from the example:
+
+    mkdir -p ~/.config/pangolin-switch && cp items.example.json ~/.config/pangolin-switch/items.json
 
     {
       "items": [
@@ -81,7 +83,8 @@ The status is read every 3 seconds, without root.
 ## System services and the password
 
 Changing a system service needs root, so macOS asks for an administrator password each time. To skip the password,
-install the sudoers rule, which allows exactly the ten `launchctl` commands the app uses for Pangolin and Caddy:
+install the sudoers rule. The one here is for the example's two services, Pangolin and Caddy, and allows exactly the ten
+`launchctl` commands the app uses for them:
 
     sudo install -m 440 -o root -g wheel pangolin-switch.sudoers /etc/sudoers.d/pangolin-switch
     sudo visudo -c
@@ -90,7 +93,7 @@ Another system service in the list needs its own five lines there.
 
 ## The Rex forward
 
-The standard list has `Rex forward`, which runs this app's own `forward 7777 SOCKET` command: it passes
+The example list has `Rex forward`, which runs this app's own `forward 7777 SOCKET` command: it passes
 `127.0.0.1:7777` on to the Rex server's socket (`~/Library/Application Support/rex/server.sock`). Rex listens only on
 that socket, which a tunnel or a phone cannot reach, so a Pangolin resource or Caddy points at the port instead.
 
@@ -118,3 +121,7 @@ running item fails its check, else 1. `forward` runs until it is stopped.
   site that forwards traffic to another machine on the same port can look connected while such a session is open.
 - A `run` command starts with a short `PATH` (`/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`) and
   without the shell's settings. macOS may ask once whether the script may read folders such as Documents.
+
+## License
+
+Apache License 2.0, see `LICENSE`.

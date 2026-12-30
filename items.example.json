@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "name": "Pangolin",
+      "log": "/var/log/pangolin/pangolin-site.log",
+      "service": {
+        "label": "net.pangolin.site",
+        "plist": "/Library/LaunchDaemons/net.pangolin.site.plist"
+      },
+      "check": {
+        "connection": 443
+      }
+    },
+    {
+      "name": "Caddy",
+      "log": "/opt/homebrew/var/log/caddy.log",
+      "service": {
+        "label": "sh.brew.caddy",
+        "plist": "/Library/LaunchDaemons/sh.brew.caddy.plist"
+      },
+      "check": {
+        "http": "http://127.0.0.1:80/"
+      }
+    },
+    {
+      "name": "Rex forward",
+      "run": [
+        "/Applications/Pangolin Switch.app/Contents/MacOS/PangolinSwitch",
+        "forward",
+        "7777",
+        "~/Library/Application Support/rex/server.sock"
+      ],
+      "restart": true,
+      "check": {
+        "tcp": "127.0.0.1:7777"
+      }
+    }
+  ]
+}

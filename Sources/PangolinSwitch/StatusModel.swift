@@ -112,6 +112,7 @@ final class StatusModel: ObservableObject {
     }
 
     func openConfig() {
+        Config.makeIfMissing()
         NSWorkspace.shared.open([URL(fileURLWithPath: Config.path)],
                                 withApplicationAt: URL(fileURLWithPath: "/System/Applications/TextEdit.app"),
                                 configuration: NSWorkspace.OpenConfiguration())

@@ -24,6 +24,8 @@ struct MenuContent: View {
         Section("Pangolin Switch") {
             if let problem = model.configProblem {
                 Text(problem)
+            } else if model.items.isEmpty {
+                Text("No items yet")
             }
             if let error = model.lastError {
                 Text(error)

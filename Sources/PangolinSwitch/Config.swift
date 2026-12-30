@@ -45,31 +45,22 @@ struct Config: Codable, Equatable {
 
     static let path = NSHomeDirectory() + "/.config/pangolin-switch/items.json"
 
-    static let standard = Config(items: [
-        Item(name: "Pangolin",
-             service: .init(label: "net.pangolin.site", plist: "/Library/LaunchDaemons/net.pangolin.site.plist"),
-             log: "/var/log/pangolin/pangolin-site.log", check: .init(connection: 443)),
-        Item(name: "Caddy",
-             service: .init(label: "sh.brew.caddy", plist: "/Library/LaunchDaemons/sh.brew.caddy.plist"),
-             log: "/opt/homebrew/var/log/caddy.log", check: .init(http: "http://127.0.0.1:80/")),
-        Item(name: "Rex forward",
-             run: ["/Applications/Pangolin Switch.app/Contents/MacOS/PangolinSwitch", "forward", "7777",
-                   "~/Library/Application Support/rex/server.sock"],
-             check: .init(tcp: "127.0.0.1:7777"), restart: true),
-    ])
-
-    /// The list from the file. Without a file, the standard list is written there and returned.
-    /// The message says what is wrong with a file that cannot be read; the list is then empty.
+    /// The list from the file; nothing is built in. Without a file the list is empty.
+    /// The message says what is wrong with a file that cannot be read; the list is then empty too.
     static func load() -> (config: Config, problem: String?) {
         guard let data = FileManager.default.contents(atPath: path) else {
-            write(standard)
-            return (standard, nil)
+            return (Config(items: []), nil)
         }
         do {
             return (try JSONDecoder().decode(Config.self, from: data), nil)
         } catch {
             return (Config(items: []), "items.json: \(describe(error))")
         }
+    }
+
+    /// An empty list, for the person to fill in, when there is no file yet.
+    static func makeIfMissing() {
+        if !FileManager.default.fileExists(atPath: path) { write(Config(items: [])) }
     }
 
     static func write(_ config: Config) {
