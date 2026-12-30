@@ -1,0 +1,14 @@
+# Lets members of the admin group start and stop the Pangolin site and Caddy services
+# without a password. Only these exact commands are allowed. Install with:
+#   sudo install -m 440 -o root -g wheel pangolin-switch.sudoers /etc/sudoers.d/pangolin-switch
+#   sudo visudo -c
+%admin ALL=(root) NOPASSWD: /bin/launchctl enable system/net.pangolin.site
+%admin ALL=(root) NOPASSWD: /bin/launchctl disable system/net.pangolin.site
+%admin ALL=(root) NOPASSWD: /bin/launchctl bootstrap system /Library/LaunchDaemons/net.pangolin.site.plist
+%admin ALL=(root) NOPASSWD: /bin/launchctl bootout system/net.pangolin.site
+%admin ALL=(root) NOPASSWD: /bin/launchctl kickstart system/net.pangolin.site
+%admin ALL=(root) NOPASSWD: /bin/launchctl enable system/sh.brew.caddy
+%admin ALL=(root) NOPASSWD: /bin/launchctl disable system/sh.brew.caddy
+%admin ALL=(root) NOPASSWD: /bin/launchctl bootstrap system /Library/LaunchDaemons/sh.brew.caddy.plist
+%admin ALL=(root) NOPASSWD: /bin/launchctl bootout system/sh.brew.caddy
+%admin ALL=(root) NOPASSWD: /bin/launchctl kickstart system/sh.brew.caddy
